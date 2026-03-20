@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ZIVO — Automate · Accelerate · Dominate</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --fire1: #FF4D00;
+            --fire2: #FF9A00;
+            --fire-mid: #FF6A00;
+            --bg: #030005;
+            --bg2: rgba(15, 10, 20, 0.4);
+            --bg3: rgba(20, 15, 25, 0.5);
+            --white: #fff;
+            --off: #F0F0F0;
+            --muted: #FFB380;
+            --dim: #1e1e1e;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .hover-panel {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 140px clamp(20px, 5vw, 60px) !important;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .hover-panel:hover {
+            transform: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--fire1);
+        }
+
+        /* CUSTOM CURSOR */
+        #cursor {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--fire1);
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, opacity 0.2s;
+            mix-blend-mode: screen;
+        }
+
+        #cursor-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 77, 0, 0.4);
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+            mix-blend-mode: screen;
+        }
+
+        #cursor.hover {
+            width: 6px;
+            height: 6px;
+        }
+
+        #cursor-ring.hover {
+            width: 56px;
+            height: 56px;
+            border-color: rgba(255, 77, 0, 0.8);
+        }
+
+        /* LOADING */
+        #LS {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.8s ease;
+        }
+
+        #LS.fade-out {
+            background: transparent;
+            transition: background 1.5s ease 0.2s, backdrop-filter 1.5s ease 0.2s;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--fire1);
+            border-radius: 50%;
+            animation: spin-loader 0.8s linear infinite;
+        }
+
+        @keyframes spin-loader {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ll {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(40px, 10vw, 72px);
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: lp 1.8s ease-in-out infinite;
+        }
+
+        .z-left,
+        .z-right {
+            display: inline-block;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: transform 1.2s cubic-bezier(0.8, 0, 0.2, 1), opacity 0.8s ease 0.1s, filter 1.0s ease;
+            will-change: transform, opacity, filter;
+        }
+
+        .ll.intro .z-left,
+        .ll.intro .z-right {
+            animation: zivoIntro 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .ll.split .z-left {
+            transform: translateX(-150vw) scale(1.5);
+            opacity: 0;
+            filter: blur(20px);
+        }
+
+        .ll.split .z-right {
+            transform: translateX(150vw) scale(1.5);
+            opacity: 0;
+            filter: blur(20px);
+        }
+
+        @keyframes zivoIntro {
+            0% {
+                letter-spacing: 0.1em;
+                transform: scale(1);
+                filter: drop-shadow(0 0 0px transparent);
+            }
+
+            40% {
+                letter-spacing: 0.2em;
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 40px rgba(255, 106, 0, 1));
+            }
+
+            100% {
+                letter-spacing: 0.15em;
+                transform: scale(1);
+                filter: drop-shadow(0 0 0px transparent);
+            }
+        }
+
+        @keyframes lp {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .lbw {
+            width: clamp(120px, 25vw, 200px);
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            transition: opacity 0.3s;
+        }
+
+        .lb {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--fire1), var(--fire2));
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 77, 0, 0.5);
+        }
+
+        .lt {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(255, 106, 0, 0.85);
+            transition: opacity 0.3s;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            padding: 22px clamp(20px, 5vw, 60px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.4s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(8, 8, 8, 0.9);
+            backdrop-filter: blur(24px);
+            border-bottom-color: rgba(255, 77, 0, 0.06);
+        }
+
+        .nl {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            background: linear-gradient(135deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nls {
+            display: flex;
+            gap: clamp(14px, 3vw, 34px);
+            list-style: none;
+        }
+
+        .nls a {
+            font-size: 12px;
+            color: rgba(255, 154, 0, 0.85);
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+
+        .nls a:hover {
+            color: var(--white);
+        }
+
+        .nc {
+            background: linear-gradient(135deg, var(--fire1), var(--fire2));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--white);
+            cursor: none;
+            transition: all 0.2s;
+        }
+
+        .nc:hover {
+            box-shadow: 0 0 30px rgba(255, 77, 0, 0.5);
+        }
+
+        @media(max-width:580px) {
+            .nls {
+                display: none;
+            }
+        }
+
+        /* HERO */
+        #hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #TC {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .h-text-wrap {
+            position: relative;
+            text-align: center;
+            width: 100%;
+            padding: 0 5%;
+            box-sizing: border-box;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 2s ease 0.5s;
+            margin-top: -4vh;
+        }
+
+        .h-text-wrap.show {
+            opacity: 1;
+        }
+
+        .h-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(36px, 8.5vw, 90px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            text-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+        }
+
+        .h-hl {
+            background: linear-gradient(135deg, var(--fire1), var(--fire2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .h-sub {
+            font-size: clamp(15px, 2vw, 22px);
+            color: var(--off);
+            font-weight: 300;
+            max-width: 580px;
+            margin: 0 auto;
+            line-height: 1.6;
+            text-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+        }
+
+        #HT {
+            position: absolute;
+            bottom: clamp(80px, 12vh, 120px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Courier New', monospace;
+            font-size: clamp(7px, 1.8vw, 12px);
+            letter-spacing: clamp(0.2em, 0.6vw, 0.45em);
+            text-transform: uppercase;
+            color: transparent;
+            white-space: nowrap;
+            transition: color 2.2s ease;
+            text-shadow: 0 0 28px rgba(255, 77, 0, 0.6);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #HT.show {
+            color: rgba(255, 150, 0, 0.85);
+        }
+
+        #SH {
+            position: absolute;
+            bottom: clamp(24px, 4vh, 40px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #SH.show {
+            opacity: 1;
+        }
+
+        .sh-line {
+            width: 1px;
+            height: clamp(32px, 5vh, 48px);
+            background: linear-gradient(to bottom, rgba(255, 77, 0, 0.7), transparent);
+            animation: shp 2s ease-in-out infinite;
+        }
+
+        @keyframes shp {
+
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: scaleY(0.6);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .sh-text {
+            font-family: 'Courier New', monospace;
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 106, 0, 0.85);
+        }
+
+        /* MARQUEE */
+        .mq {
+            padding: 20px 0;
+            background: transparent;
+            border-top: 1px solid var(--dim);
+            border-bottom: 1px solid var(--dim);
+            overflow: hidden;
+        }
+
+        .mq-t {
+            display: flex;
+            gap: 40px;
+            white-space: nowrap;
+            animation: mq 22s linear infinite;
+        }
+
+        @keyframes mq {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .mq-i {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .mq-d {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--fire1);
+            flex-shrink: 0;
+        }
+
+        /* SHARED */
+        .sc-chip {
+            display: inline-block;
+            background: rgba(255, 77, 0, 0.08);
+            border: 1px solid rgba(255, 77, 0, 0.2);
+            border-radius: 100px;
+            padding: 4px 14px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: var(--fire-mid);
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .sc-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(25px, 4vw, 48px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .sc-sub {
+            font-size: 15px;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.7;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        .btn-p {
+            background: linear-gradient(135deg, var(--fire1), var(--fire2));
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            cursor: none;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-p:hover {
+            box-shadow: 0 0 40px rgba(255, 77, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .svc-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255, 77, 0, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .svc-header {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+
+        .svc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .svc-card {
+            position: relative;
+            background: transparent;
+            border-radius: 20px;
+            min-height: 280px;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(40px);
+            opacity: 0;
+            will-change: transform;
+            cursor: pointer;
+        }
+
+        .svc-card.flipped .svc-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .svc-card-inner {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .svc-front,
+        .svc-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            position: absolute;
+            inset: 0;
+            padding: 36px 32px;
+            border-radius: 20px;
+            border: 1px solid var(--dim);
+            background: var(--bg2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .svc-back {
+            transform: rotateY(180deg);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-color: rgba(255, 77, 0, 0.4);
+            box-shadow: inset 0 0 40px rgba(255, 77, 0, 0.05);
+        }
+
+        .svc-card.vis {
+            opacity: 1;
+            transform: perspective(1000px) translateY(0);
+        }
+
+        .svc-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 77, 0, 0.08) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .svc-card:hover .svc-front {
+            border-color: rgba(255, 77, 0, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 77, 0, 0.08);
+        }
+
+        .svc-card:hover::before {
+            opacity: 1;
+        }
+
+        .svc-card-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .svc-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            color: rgba(255, 77, 0, 0.85);
+            margin-bottom: 16px;
+        }
+
+        .svc-icon-wrap {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255, 77, 0, 0.08);
+            border: 1px solid rgba(255, 77, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 18px;
+            transition: all 0.3s;
+        }
+
+        .svc-card:hover .svc-icon-wrap {
+            background: rgba(255, 77, 0, 0.15);
+            border-color: rgba(255, 77, 0, 0.35);
+            box-shadow: 0 0 20px rgba(255, 77, 0, 0.2);
+        }
+
+        .svc-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--off);
+        }
+
+        .svc-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .svc-arrow {
+            position: absolute;
+            bottom: 28px;
+            right: 28px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s;
+        }
+
+        .svc-card:hover .svc-arrow {
+            opacity: 1;
+            transform: translateX(0);
+            border-color: rgba(255, 77, 0, 0.4);
+        }
+
+        .proc-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media(max-width:760px) {
+            .proc-layout {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+        }
+
+        .proc-steps {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--dim);
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.6s ease;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+        }
+
+        .step.vis {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step-n {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: rgba(255, 77, 0, 0.9);
+            width: 26px;
+            flex-shrink: 0;
+            padding-top: 3px;
+        }
+
+        .step-t {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--off);
+        }
+
+        .step-d {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* 3D orbit canvas */
+        #orbit-canvas {
+            width: 100%;
+            height: 420px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--dim);
+            background: transparent;
+        }
+
+        /* FINDER */
+        #finder {
+            text-align: center;
+        }
+
+        .finder-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 77, 0, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .fi-inner {
+            max-width: 660px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .fi-box {
+            background: var(--bg2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--dim);
+            border-radius: 20px;
+            padding: 32px;
+            margin-top: 48px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.1, 0.8, 0.3, 1), box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .fi-box:hover {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 77, 0, 0.08);
+        }
+
+        .fi-box::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 77, 0, 0.5), transparent);
+        }
+
+        .fi-lbl {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .fi-inp {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--dim);
+            border-radius: 12px;
+            padding: 16px 18px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--off);
+            outline: none;
+            transition: all 0.25s;
+            margin-bottom: 14px;
+            cursor: none;
+        }
+
+        .fi-inp:focus {
+            border-color: rgba(255, 106, 0, 0.5);
+            box-shadow: 0 0 0 3px rgba(255, 77, 0, 0.06);
+        }
+
+        .fi-inp::placeholder {
+            color: rgba(255, 154, 0, 0.6);
+        }
+
+        .fi-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--fire1), var(--fire2));
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            cursor: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .fi-btn:hover:not(:disabled) {
+            box-shadow: 0 0 40px rgba(255, 77, 0, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .fi-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .fi-sp {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fi-res {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .r-item {
+            background: var(--bg3);
+            border: 1px solid var(--dim);
+            border-left: 2px solid var(--fire1);
+            border-radius: 12px;
+            padding: 16px 18px;
+            text-align: left;
+            animation: fu 0.4s ease both;
+        }
+
+        .r-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--off);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .r-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 100px;
+            background: rgba(255, 77, 0, 0.1);
+            border: 1px solid rgba(255, 77, 0, 0.2);
+            color: var(--fire-mid);
+            font-weight: 600;
+        }
+
+        .r-desc {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        .fi-sum {
+            background: rgba(255, 77, 0, 0.04);
+            border: 1px solid rgba(255, 77, 0, 0.12);
+            border-radius: 12px;
+            padding: 16px 18px;
+            font-size: 13px;
+            color: var(--fire2);
+            line-height: 1.7;
+            margin-bottom: 6px;
+        }
+
+        /* CTA */
+        #cta {
+            text-align: center;
+        }
+
+        .cta-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(255, 77, 0, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-i {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-t {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(32px, 5.5vw, 58px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            margin-bottom: 18px;
+        }
+
+        .cta-s {
+            font-size: 16px;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .cta-tl {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            color: rgba(255, 106, 0, 0.85);
+            margin-top: 36px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--bg2);
+            border-top: 1px solid var(--dim);
+            padding: 28px clamp(20px, 5vw, 60px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .f-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .f-copy {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* SCROLL REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.vis {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fu {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MOBILE & TOUCH DEVICE OPTIMIZATION */
+        @media (max-width: 768px) {
+            * {
+                cursor: auto !important;
+            }
+
+            #cursor,
+            #cursor-ring {
+                display: none !important;
+            }
+
+            .hover-panel {
+                margin: 20px auto !important;
+                width: calc(100% - 24px) !important;
+                border-radius: 24px !important;
+                padding: 60px 24px !important;
+            }
+
+            #NAV {
+                padding: 16px 24px;
+            }
+
+            #NAV .nl {
+                font-size: 20px;
+            }
+
+            .nls {
+                display: none;
+                /* Hide structural nav links on mobile devices */
+            }
+
+            .nc {
+                padding: 8px 16px;
+                font-size: 11px;
+            }
+
+            #HT {
+                font-size: clamp(10px, 4vw, 15px);
+                line-height: 1.8;
+                white-space: normal;
+                text-align: center;
+                width: 90%;
+                bottom: 20vh;
+            }
+
+            .sc-title {
+                font-size: clamp(28px, 8vw, 36px);
+            }
+
+            .sc-sub {
+                font-size: 14px;
+            }
+
+            .proc-layout,
+            .svc-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            #orbit-canvas,
+            #cta-canvas {
+                border-radius: 20px;
+            }
+
+            .fi-box {
+                padding: 24px 20px;
+                margin-top: 32px;
+            }
+
+            .mq-t {
+                gap: 20px;
+            }
+
+            #cta {
+                padding: 80px 20px !important;
+            }
+
+            .cta-t {
+                font-size: clamp(28px, 8vw, 40px);
+            }
+
+            footer {
+                justify-content: center;
+                text-align: center;
+                padding: 24px;
+            }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+
+            /* Disable stuck hover effects on mobile phones */
+            .hover-panel:hover {
+                transform: translateY(0) !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+                border-color: rgba(255, 255, 255, 0.04) !important;
+                box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), inset 0 2px 20px rgba(255, 255, 255, 0.015) !important;
+            }
+
+            .svc-card:hover {
+                border-color: var(--dim) !important;
+                box-shadow: none !important;
+            }
+
+            .svc-card:hover::before {
+                opacity: 0 !important;
+            }
+
+            .svc-card:hover .svc-arrow {
+                opacity: 0 !important;
+                transform: translateX(-8px) !important;
+            }
+
+            .svc-card:hover .svc-icon-wrap {
+                background: rgba(255, 77, 0, 0.08) !important;
+                border-color: rgba(255, 77, 0, 0.15) !important;
+                box-shadow: none !important;
+            }
+
+            .btn-p:hover,
+            .fi-btn:hover {
+                transform: translateY(0) !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CUSTOM CURSOR -->
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- GLOBAL GALAXY BACKGROUND -->
+    <canvas id="bg-galaxy"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:-10; pointer-events:none;"></canvas>
+
+    <!-- LOADING -->
+    <div id="LS">
+        <div class="loader-ring" id="L-ring"></div>
+        <div class="ll" id="L-ZIVO"><span class="z-left">ZI</span><span class="z-right">VO</span></div>
+        <div class="lbw" id="L-bar">
+            <div class="lb" id="LB"></div>
+        </div>
+        <div class="lt" id="LT">Initialising...</div>
+    </div>
+
+    <!-- NAV -->
+    <nav id="NAV">
+        <div class="nl">ZIVO</div>
+        <ul class="nls">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#finder">Automation Finder</a></li>
+        </ul>
+        <button class="nc">Book a Demo</button>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero">
+        <canvas id="TC"></canvas>
+        <div class="h-text-wrap" id="H-WRAP">
+            <h1 class="h-title">BUILD AN<br /><span class="h-hl">AUTONOMOUS</span><br />BUSINESS</h1>
+            <p class="h-sub">Custom AI agents, unified data pipelines, and intelligent workflows that run your
+                operations entirely on autopilot.</p>
+        </div>
+        <div id="HT">Automate &middot; Accelerate &middot; Dominate</div>
+        <div id="SH">
+            <div class="sh-line"></div>
+            <div class="sh-text">Scroll</div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="mq">
+        <div class="mq-t">
+            <span class="mq-i"><span class="mq-d"></span>WhatsApp Automation</span>
+            <span class="mq-i"><span class="mq-d"></span>Voice Assistants</span>
+            <span class="mq-i"><span class="mq-d"></span>Lead Follow Up</span>
+            <span class="mq-i"><span class="mq-d"></span>CRM Integration</span>
+            <span class="mq-i"><span class="mq-d"></span>AI Workflows</span>
+            <span class="mq-i"><span class="mq-d"></span>Email Sequences</span>
+            <span class="mq-i"><span class="mq-d"></span>n8n Automation</span>
+            <span class="mq-i"><span class="mq-d"></span>Data Pipelines</span>
+            <span class="mq-i"><span class="mq-d"></span>WhatsApp Automation</span>
+            <span class="mq-i"><span class="mq-d"></span>Voice Assistants</span>
+            <span class="mq-i"><span class="mq-d"></span>Lead Follow Up</span>
+            <span class="mq-i"><span class="mq-d"></span>CRM Integration</span>
+            <span class="mq-i"><span class="mq-d"></span>AI Workflows</span>
+            <span class="mq-i"><span class="mq-d"></span>Email Sequences</span>
+            <span class="mq-i"><span class="mq-d"></span>n8n Automation</span>
+            <span class="mq-i"><span class="mq-d"></span>Data Pipelines</span>
+        </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section id="services" class="hover-panel">
+        <div class="svc-bg"></div>
+        <div class="svc-header reveal">
+            <div class="sc-chip">What We Build</div>
+            <h2 class="sc-title">Everything runs on autopilot.</h2>
+            <p class="sc-sub">From the first inquiry to the final follow-up — every step automated intelligently.</p>
+        </div>
+        <div class="svc-grid">
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">01</div>
+                        <div class="svc-icon-wrap">💬</div>
+                        <div class="svc-name">WhatsApp Automation</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">WhatsApp Automation</div>
+                        <div class="svc-desc">Respond to every inquiry instantly, qualify leads and send follow-ups —
+                            24/7, automatically.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">02</div>
+                        <div class="svc-icon-wrap">🎙️</div>
+                        <div class="svc-name">Voice Assistants</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">Voice Assistants</div>
+                        <div class="svc-desc">AI voice agents that answer calls, capture leads and handle questions
+                            without human intervention.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">03</div>
+                        <div class="svc-icon-wrap">🔁</div>
+                        <div class="svc-name">Lead Follow Up</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">Lead Follow Up</div>
+                        <div class="svc-desc">Never lose a lead again. Multi-day sequences that follow up until the
+                            prospect converts.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">04</div>
+                        <div class="svc-icon-wrap">⚡</div>
+                        <div class="svc-name">Workflow Automation</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">Workflow Automation</div>
+                        <div class="svc-desc">Connect all your tools — CRM, email, WhatsApp, calendars — into one
+                            seamless flow via n8n.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">05</div>
+                        <div class="svc-icon-wrap">📧</div>
+                        <div class="svc-name">Email Sequences</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">Email Sequences</div>
+                        <div class="svc-desc">Professional email campaigns that run automatically — onboarding,
+                            nurturing, re-engagement.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="svc-card" onclick="this.classList.toggle('flipped')">
+                <div class="svc-card-inner">
+                    <div class="svc-front">
+                        <div class="svc-num">06</div>
+                        <div class="svc-icon-wrap">📊</div>
+                        <div class="svc-name">Automated Reporting</div>
+                        <div class="svc-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="#FF6A00" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg></div>
+                    </div>
+                    <div class="svc-back">
+                        <div class="svc-name" style="color:var(--fire2); margin-bottom:12px;">Automated Reporting</div>
+                        <div class="svc-desc">Business performance reports delivered automatically — no manual data
+                            collection ever again.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section id="process" class="hover-panel">
+        <div class="proc-layout">
+            <div>
+                <div class="sc-chip reveal">How We Work</div>
+                <h2 class="sc-title reveal" style="margin-bottom:36px;">From idea to<br />autopilot in days.</h2>
+                <div class="proc-steps">
+                    <div class="step">
+                        <div class="step-n">01</div>
+                        <div>
+                            <div class="step-t">Discovery Call</div>
+                            <div class="step-d">We map your business, find where time is wasted and design the exact
+                                automations you need.</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-n">02</div>
+                        <div>
+                            <div class="step-t">Design & Approval</div>
+                            <div class="step-d">Every workflow is mapped and approved by you before we write a single
+                                line of code.</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-n">03</div>
+                        <div>
+                            <div class="step-t">Build & Integrate</div>
+                            <div class="step-d">We develop, integrate APIs and connect your tools to create a robust,
+                                reliable system.</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-n">04</div>
+                        <div>
+                            <div class="step-t">Testing & Launch</div>
+                            <div class="step-d">We rigorously test all edge cases before putting your brand new
+                                automated system live.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal">
+                <div id="orbit-canvas"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINDER -->
+    <section id="finder" class="hover-panel">
+        <div class="finder-bg"></div>
+        <div class="fi-inner reveal">
+            <div class="sc-chip">Automation Finder</div>
+            <h2 class="sc-title">What's slowing you down?</h2>
+            <p class="sc-sub">Tell us a manual task you hate doing, and we'll tell you how to automate it.</p>
+
+            <div class="fi-box">
+                <label class="fi-lbl">Describe your manual task</label>
+                <input type="text" class="fi-inp" id="FI-in"
+                    placeholder="e.g. I spend 2 hours a day replying to WhatsApp..." autocomplete="off" />
+                <button class="fi-btn" id="FI-btn">Find Automation Solution</button>
+                <div class="fi-res" id="FI-res" style="display:none;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="cta" class="hover-panel">
+        <canvas id="cta-canvas"
+            style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;"></canvas>
+        <div class="cta-glow"></div>
+        <div class="cta-i reveal">
+            <h2 class="cta-t">Stop working in your business.<br />Start working on it.</h2>
+            <p class="cta-s">Book a 15-minute discovery call and we'll map out your first automated workflow for free.
+            </p>
+            <button class="btn-p">Book a Demo <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg></button>
+            <div class="cta-tl">SPOTS STRICTLY LIMITED</div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="f-logo">ZIVO</div>
+        <div class="f-copy">&copy; 2026 Zivo. All rights reserved.</div>
+    </footer>
+
+    <script>
+        // Wait for DOM
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. CUSTOM CURSOR
+            const cursor = document.getElementById('cursor');
+            const cursorRing = document.getElementById('cursorRing') || document.getElementById('cursor-ring');
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let ringX = mouseX;
+            let ringY = mouseY;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursor.style.left = mouseX + 'px';
+                cursor.style.top = mouseY + 'px';
+            });
+
+            function animateCursor() {
+                ringX += (mouseX - ringX) * 0.15;
+                ringY += (mouseY - ringY) * 0.15;
+                if (cursorRing) {
+                    cursorRing.style.left = ringX + 'px';
+                    cursorRing.style.top = ringY + 'px';
+                }
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            const hoverElements = document.querySelectorAll('a, button, input, .svc-card');
+            hoverElements.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursor.classList.add('hover');
+                    if (cursorRing) cursorRing.classList.add('hover');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hover');
+                    if (cursorRing) cursorRing.classList.remove('hover');
+                });
+            });
+
+            // 2. LOADING SCREEN & VISIBILITY OBSERVERS
+            const vis = { hero: true, orbit: false, cta: false };
+            const hObs = new IntersectionObserver(e => vis.hero = e[0].isIntersecting); hObs.observe(document.getElementById('hero'));
+            const oObs = new IntersectionObserver(e => vis.orbit = e[0].isIntersecting); const orbEl = document.getElementById('process'); if (orbEl) oObs.observe(orbEl);
+            const cObs = new IntersectionObserver(e => vis.cta = e[0].isIntersecting); const ctaEl = document.getElementById('cta'); if (ctaEl) cObs.observe(ctaEl);
+
+            const ls = document.getElementById('LS');
+            const lb = document.getElementById('LB');
+            const lt = document.getElementById('LT');
+            const lRing = document.getElementById('L-ring');
+            const lZivo = document.getElementById('L-ZIVO');
+            const lBarWrapper = document.getElementById('L-bar');
+            let prog = 0;
+            let isLoaded = false;
+            window.addEventListener('load', () => { isLoaded = true; });
+
+            const int = setInterval(() => {
+                if (isLoaded && prog > 80) prog += 5;
+                else prog += Math.random() * 5;
+
+                if (prog > 100) prog = 100;
+                lb.style.width = prog + '%';
+
+                if (prog === 100) {
+                    clearInterval(int);
+                    lt.innerText = "System Ready. Accelerating...";
+                    lRing.style.transition = 'opacity 0.3s';
+                    lRing.style.opacity = '0';
+                    lBarWrapper.style.opacity = '0';
+                    lt.style.opacity = '0';
+
+                    initHero3D();
+                    initOrbit3D();
+                    initCTA3D();
+                    initGalaxy();
+
+                    setTimeout(() => {
+                        lZivo.classList.add('intro');
+                        setTimeout(() => {
+                            lZivo.classList.remove('intro');
+                            lZivo.classList.add('split');
+                            ls.classList.add('fade-out');
+                            setTimeout(() => ls.style.display = 'none', 2000);
+                            setTimeout(() => document.getElementById('H-WRAP').classList.add('show'), 500);
+                            setTimeout(() => document.getElementById('HT').classList.add('show'), 800);
+                            setTimeout(() => document.getElementById('SH').classList.add('show'), 1500);
+                        }, 1500);
+                    }, 500);
+                }
+            }, 100);
+
+            // 3. NAV SCROLL
+            const nav = document.getElementById('NAV');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) nav.classList.add('scrolled');
+                else nav.classList.remove('scrolled');
+            });
+
+            // 4. SCROLL REVEAL (Generic)
+            const reveals = document.querySelectorAll('.reveal, .step');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('vis');
+                    }
+                });
+            }, { threshold: 0.1 });
+            reveals.forEach(r => observer.observe(r));
+
+            // 5. SERVICES 3D TILT
+            const cards = document.querySelectorAll('.svc-card');
+            const sObserver = new IntersectionObserver((entries) => {
+                entries.forEach((e, i) => {
+                    if (e.isIntersecting) {
+                        setTimeout(() => e.target.classList.add('vis'), i * 100);
+                        sObserver.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            cards.forEach(c => sObserver.observe(c));
+
+            cards.forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mx', x + 'px');
+                    card.style.setProperty('--my', y + 'px');
+
+                    const cx = rect.width / 2;
+                    const cy = rect.height / 2;
+                    const rx = (y - cy) / cy * -10;
+                    const ry = (x - cx) / cx * 10;
+                    card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(0)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)`;
+                });
+            });
+
+            // 6. FINDER LOGIC
+            const fiInp = document.getElementById('FI-in');
+            const fiBtn = document.getElementById('FI-btn');
+            const fiRes = document.getElementById('FI-res');
+
+            const solutionsDB = [
+                { keys: ["post", "content", "social", "instagram", "linkedin", "twitter"], n: "Automated Content Pipeline", b: "Visibility", d: "An AI system that auto-generates, schedules, and cross-posts content to all platforms while you sleep." },
+                { keys: ["email", "newsletter", "sequence", "write"], n: "Smart Email Sequences", b: "Nurture", d: "Send highly personalized, behavior-driven drip campaigns to continuously warm up cold lists." },
+                { keys: ["reply", "message", "whatsapp", "inquiry", "chat", "dm", "bot"], n: "Instant Response System", b: "Speed", d: "Automatically reply to every inquiry 24/7, qualifying leads before you even wake up." },
+                { keys: ["call", "phone", "dial", "meeting", "book", "appointment"], n: "Automated Outbound Calls", b: "Scale", d: "A voice AI system that automatically calls leads to follow up and book appointments directly." },
+                { keys: ["data", "sync", "crm", "manual", "entry", "transfer", "excel", "sheets"], n: "Cross-Platform Sync", b: "Efficiency", d: "Eliminate manual data entry by routing information securely across your entire software stack." },
+                { keys: ["lead", "prospect", "follow", "convert", "sales"], n: "Behavioral Follow-Ups", b: "Conversion", d: "Smart sequences that nurture prospects dynamically over time based on what they click and read." },
+                { keys: ["invoice", "bill", "payment", "finance", "receipt"], n: "Financial Automation", b: "Accounting", d: "Automatically generate invoices, reconcile payments instantly, and send polite follow-up reminders." }
+            ];
+
+            fiBtn.addEventListener('click', () => {
+                const val = fiInp.value.trim().toLowerCase();
+                if (!val) return;
+
+                fiBtn.innerHTML = '<div class="fi-sp"></div> Analyzing...';
+                fiBtn.disabled = true;
+                fiRes.style.display = 'none';
+
+                setTimeout(() => {
+                    fiBtn.innerHTML = 'Find Automation Solution';
+                    fiBtn.disabled = false;
+
+                    let matched = [];
+                    solutionsDB.forEach(sol => {
+                        if (sol.keys.some(k => val.includes(k))) {
+                            matched.push(sol);
+                        }
+                    });
+
+                    if (matched.length === 0) {
+                        fiRes.innerHTML = `
+            <div class="fi-sum">It looks like your challenge is highly specific. Here is our approach:</div>
+            <div class="r-item">
+                <div class="r-name" style="font-size:15px; margin-bottom:8px;">Custom Workflow Architecture <span class="r-badge">Bespoke</span></div>
+                <div class="r-desc" style="margin-bottom:16px; font-size:13px;">We build tailored solutions for complex operational bottlenecks. Let's get on a brief discovery call to map out exactly how we can automate this specific task for your business.</div>
+                <button class="fi-btn" style="padding:12px; font-size:12px; width:auto; display:inline-flex;" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Schedule a Meeting</button>
+            </div>
+        `;
+                    } else {
+                        matched = matched.slice(0, 2);
+                        let html = '<div class="fi-sum">Based on your input, here are the automated solutions we can build for you:</div>';
+                        matched.forEach((m, idx) => {
+                            html += `
+            <div class="r-item" style="animation-delay:${idx * 0.1}s"><div class="r-name">${m.n} <span class="r-badge">${m.b}</span></div><div class="r-desc">${m.d}</div></div>`;
+                        });
+                        fiRes.innerHTML = html;
+                    }
+
+                    fiRes.style.display = 'flex';
+                }, 1500);
+            });
+
+            // 7. HERO 3D DIGITAL TERRAIN
+            let hScene, hCamera, hRenderer, hPlane, hPoints;
+            function initHero3D() {
+                const canvas = document.getElementById('TC');
+                hScene = new THREE.Scene();
+                // Match the black background of hero section
+                hScene.fog = new THREE.FogExp2(0x000000, 0.025);
+
+                hCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                hCamera.position.set(0, 10, 30);
+                hCamera.lookAt(0, 0, -10);
+
+                hRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                hRenderer.setSize(window.innerWidth, window.innerHeight);
+                hRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+                const geom = new THREE.PlaneGeometry(120, 80, 50, 40);
+                geom.rotateX(-Math.PI / 2);
+
+                const mat = new THREE.MeshBasicMaterial({ color: 0xff4d00, wireframe: true, transparent: true, opacity: 0.25 });
+                hPlane = new THREE.Mesh(geom, mat);
+                hScene.add(hPlane);
+
+                const pGeom = new THREE.BufferGeometry();
+                const pCount = window.innerWidth < 768 ? 200 : 500;
+                const pPos = new Float32Array(pCount * 3);
+                for (let i = 0; i < pCount * 3; i += 3) {
+                    pPos[i] = (Math.random() - 0.5) * 100;
+                    pPos[i + 1] = Math.random() * 20;
+                    pPos[i + 2] = (Math.random() - 0.5) * 80;
+                }
+                pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+                const pMat = new THREE.PointsMaterial({ color: 0xff9a00, size: 0.15, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+                hPoints = new THREE.Points(pGeom, pMat);
+                hScene.add(hPoints);
+
+                let time = 0;
+                let targetX = 0;
+                let targetY = 0;
+                document.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                function anim() {
+                    requestAnimationFrame(anim);
+                    if (!vis.hero) return; // Lag prevention
+                    time += 0.015;
+
+                    const position = hPlane.geometry.attributes.position;
+                    for (let i = 0; i < position.count; i++) {
+                        const x = position.getX(i);
+                        const z = position.getZ(i);
+                        const y = Math.sin(x * 0.1 + time) * Math.cos(z * 0.1 + time) * 3 + Math.sin(x * 0.05 - time) * 2;
+                        position.setY(i, y);
+                    }
+                    position.needsUpdate = true;
+
+                    hCamera.position.x += (targetX * 5 - hCamera.position.x) * 0.05;
+                    hCamera.position.y += (10 - targetY * 3 - hCamera.position.y) * 0.05;
+                    hCamera.lookAt(0, 0, -10);
+
+                    hPoints.position.y = Math.sin(time * 0.5) * 2;
+
+                    hRenderer.render(hScene, hCamera);
+                }
+                anim();
+            }
+
+            window.addEventListener('resize', () => {
+                if (hCamera && hRenderer) {
+                    hCamera.aspect = window.innerWidth / window.innerHeight;
+                    hCamera.updateProjectionMatrix();
+                    hRenderer.setSize(window.innerWidth, window.innerHeight);
+                }
+            });
+
+            // 8. PROCESS NETWORK CONSTELLATION 3D
+            let oScene, oCamera, oRenderer, oGroup, oLines, oNodes;
+            function initOrbit3D() {
+                const parent = document.getElementById('orbit-canvas');
+                if (!parent) return;
+                const w = parent.clientWidth;
+                const h = parent.clientHeight;
+
+                oScene = new THREE.Scene();
+                oScene.fog = new THREE.FogExp2(0x000000, 0.03);
+
+                oCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+                oCamera.position.set(0, 0, 15);
+
+                oRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                oRenderer.setSize(w, h);
+                oRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                parent.appendChild(oRenderer.domElement);
+
+                oGroup = new THREE.Group();
+                oScene.add(oGroup);
+
+                const count = 50;
+                oNodes = [];
+                const nGeom = new THREE.IcosahedronGeometry(0.1, 1);
+                const nMat = new THREE.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: 0.9 });
+
+                for (let i = 0; i < count; i++) {
+                    const mesh = new THREE.Mesh(nGeom, nMat);
+                    mesh.position.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18);
+                    mesh.userData.velocity = new THREE.Vector3((Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.03);
+                    oNodes.push(mesh);
+                    oGroup.add(mesh);
+                }
+
+                const lGeom = new THREE.BufferGeometry();
+                const lPositions = new Float32Array(count * count * 3);
+                lGeom.setAttribute('position', new THREE.BufferAttribute(lPositions, 3));
+                const lMat = new THREE.LineBasicMaterial({ color: 0xff4d00, transparent: true, opacity: 0.15 });
+                oLines = new THREE.LineSegments(lGeom, lMat);
+                oGroup.add(oLines);
+
+                let targetX = 0, targetY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                function anim() {
+                    requestAnimationFrame(anim);
+                    if (!vis.orbit) return; // lag prevention
+
+                    oGroup.rotation.y += 0.001;
+                    oGroup.rotation.x += 0.0005;
+
+                    let idx = 0;
+                    const pos = oLines.geometry.attributes.position.array;
+
+                    for (let i = 0; i < count; i++) {
+                        const n1 = oNodes[i];
+                        n1.position.add(n1.userData.velocity);
+                        if (n1.position.length() > 10) n1.userData.velocity.multiplyScalar(-1);
+
+                        for (let j = i + 1; j < count; j++) {
+                            const n2 = oNodes[j];
+                            if (n1.position.distanceTo(n2.position) < 4.5) {
+                                pos[idx++] = n1.position.x;
+                                pos[idx++] = n1.position.y;
+                                pos[idx++] = n1.position.z;
+                                pos[idx++] = n2.position.x;
+                                pos[idx++] = n2.position.y;
+                                pos[idx++] = n2.position.z;
+                            }
+                        }
+                    }
+
+                    oLines.geometry.setDrawRange(0, idx / 3);
+                    oLines.geometry.attributes.position.needsUpdate = true;
+
+                    // 3D Parallax Tracking
+                    oCamera.position.x += (targetX * 5 - oCamera.position.x) * 0.05;
+                    oCamera.position.y += (-targetY * 5 - oCamera.position.y) * 0.05;
+                    oCamera.lookAt(0, 0, 0);
+
+                    oRenderer.render(oScene, oCamera);
+                }
+                anim();
+
+                window.addEventListener('resize', () => {
+                    if (!parent) return;
+                    const nw = parent.clientWidth;
+                    const nh = parent.clientHeight;
+                    oCamera.aspect = nw / nh;
+                    oCamera.updateProjectionMatrix();
+                    oRenderer.setSize(nw, nh);
+                });
+            }
+
+            // 9. CTA SWIRLING VORTEX 3D
+            let ctaScene, ctaCamera, ctaRenderer, ctaVortex;
+            function initCTA3D() {
+                const canvas = document.getElementById('cta-canvas');
+                if (!canvas) return;
+                ctaScene = new THREE.Scene();
+                // Match the black background of CTA section
+                ctaScene.fog = new THREE.FogExp2(0x080808, 0.03);
+
+                const w = canvas.parentElement.clientWidth;
+                const h = canvas.parentElement.clientHeight;
+
+                ctaCamera = new THREE.PerspectiveCamera(60, w / h, 0.1, 1000);
+                ctaCamera.position.z = 25;
+                ctaCamera.position.y = 8;
+
+                ctaRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                ctaRenderer.setSize(w, h);
+                ctaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+                const pCount = 4000;
+                const pGeom = new THREE.BufferGeometry();
+                const pPos = new Float32Array(pCount * 3);
+                const pAngles = new Float32Array(pCount);
+                const pRadii = new Float32Array(pCount);
+                const pSpeeds = new Float32Array(pCount);
+                const pYBase = new Float32Array(pCount);
+
+                for (let i = 0; i < pCount; i++) {
+                    // Create a vortex shape
+                    const r = Math.random() * 18 + 2;
+                    const theta = Math.random() * Math.PI * 2;
+                    // Taper the height based on radius
+                    const maxHeight = 15 - r * 0.5;
+                    const y = (Math.random() - 0.5) * Math.max(2, maxHeight);
+
+                    const i3 = i * 3;
+                    pPos[i3] = r * Math.cos(theta);
+                    pPos[i3 + 1] = y;
+                    pPos[i3 + 2] = r * Math.sin(theta);
+
+                    pAngles[i] = theta;
+                    pRadii[i] = r;
+                    pSpeeds[i] = 0.005 + (20 - r) * 0.0015;
+                    pYBase[i] = y;
+                }
+
+                pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+                pGeom.setAttribute('angle', new THREE.BufferAttribute(pAngles, 1));
+                pGeom.setAttribute('radius', new THREE.BufferAttribute(pRadii, 1));
+                pGeom.setAttribute('speed', new THREE.BufferAttribute(pSpeeds, 1));
+                pGeom.setAttribute('yBase', new THREE.BufferAttribute(pYBase, 1));
+
+                const pMat = new THREE.PointsMaterial({
+                    color: 0xff6a00,
+                    size: 0.12,
+                    transparent: true,
+                    opacity: 0.8,
+                    blending: THREE.AdditiveBlending
+                });
+
+                ctaVortex = new THREE.Points(pGeom, pMat);
+                ctaScene.add(ctaVortex);
+
+                let time = 0;
+                let targetX = 0, targetY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                });
+
+                function anim() {
+                    requestAnimationFrame(anim);
+                    if (!vis.cta) return; // Lag prevention
+                    time += 0.02;
+
+                    const p = ctaVortex.geometry.attributes.position.array;
+                    const angles = ctaVortex.geometry.attributes.angle.array;
+                    const radii = ctaVortex.geometry.attributes.radius.array;
+                    const speeds = ctaVortex.geometry.attributes.speed.array;
+                    const yBases = ctaVortex.geometry.attributes.yBase.array;
+
+                    for (let i = 0; i < pCount; i++) {
+                        angles[i] += speeds[i];
+                        const r = radii[i];
+                        const theta = angles[i];
+
+                        const i3 = i * 3;
+                        p[i3] = r * Math.cos(theta);
+                        // Add a smooth undulating effect
+                        p[i3 + 1] = yBases[i] + Math.sin(time + r * 0.5) * 1.5;
+                        p[i3 + 2] = r * Math.sin(theta);
+                    }
+                    ctaVortex.geometry.attributes.position.needsUpdate = true;
+                    ctaVortex.geometry.attributes.angle.needsUpdate = true;
+
+                    ctaVortex.rotation.z = Math.sin(time * 0.2) * 0.1;
+                    ctaVortex.rotation.x = -0.2 + Math.cos(time * 0.3) * 0.1;
+
+                    // 3D Parallax Tracking
+                    ctaCamera.position.x += (targetX * 8 - ctaCamera.position.x) * 0.05;
+                    ctaCamera.position.y += (8 - targetY * 8 - ctaCamera.position.y) * 0.05;
+                    ctaCamera.lookAt(0, 0, 0);
+
+                    ctaRenderer.render(ctaScene, ctaCamera);
+                }
+                anim();
+
+                window.addEventListener('resize', () => {
+                    if (!canvas) return;
+                    const nw = canvas.parentElement.clientWidth;
+                    const nh = canvas.parentElement.clientHeight;
+                    ctaCamera.aspect = nw / nh;
+                    ctaCamera.updateProjectionMatrix();
+                    ctaRenderer.setSize(nw, nh);
+                });
+            }
+
+            // 10. FINDER 3D TILT
+            const fiBoxWrapper = document.querySelector('.fi-box');
+            if (fiBoxWrapper) {
+                fiBoxWrapper.addEventListener('mousemove', e => {
+                    const rect = fiBoxWrapper.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const cx = rect.width / 2;
+                    const cy = rect.height / 2;
+                    const rx = (y - cy) / cy * -3;
+                    const ry = (x - cx) / cx * 3;
+                    fiBoxWrapper.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+                });
+                fiBoxWrapper.addEventListener('mouseleave', () => {
+                    fiBoxWrapper.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0)`;
+                });
+            }
+
+            // 11. GLOBAL GALAXY BACKGROUND
+            function initGalaxy() {
+                const canvas = document.getElementById('bg-galaxy');
+                if (!canvas) return;
+
+                const gScene = new THREE.Scene();
+                gScene.fog = new THREE.FogExp2(0x020005, 0.0015);
+
+                const gCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                gCamera.position.z = 100;
+
+                const gRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                gRenderer.setSize(window.innerWidth, window.innerHeight);
+                gRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+                const gCount = 4000;
+                const gGeom = new THREE.BufferGeometry();
+                const gPos = new Float32Array(gCount * 3);
+                const gColors = new Float32Array(gCount * 3);
+
+                const colorOrange = new THREE.Color(0xff6a00);
+                const colorWhite = new THREE.Color(0xffffff);
+                const colorPurple = new THREE.Color(0x8a2be2);
+
+                for (let i = 0; i < gCount; i++) {
+                    const i3 = i * 3;
+                    const radius = Math.random() * 300 + 10;
+                    const spinAngle = radius * 0.05;
+                    const branchAngle = ((i % 3) * Math.PI * 2) / 3;
+
+                    const x = Math.cos(branchAngle + spinAngle) * radius + (Math.random() - 0.5) * 50;
+                    const z = Math.sin(branchAngle + spinAngle) * radius + (Math.random() - 0.5) * 50;
+                    const y = (Math.random() - 0.5) * 40;
+
+                    gPos[i3] = x;
+                    gPos[i3 + 1] = y;
+                    gPos[i3 + 2] = z;
+
+                    const mixed = Math.random();
+                    let c = colorWhite;
+                    if (mixed > 0.85) c = colorOrange;
+                    else if (mixed > 0.6) c = colorPurple;
+
+                    gColors[i3] = c.r;
+                    gColors[i3 + 1] = c.g;
+                    gColors[i3 + 2] = c.b;
+                }
+
+                gGeom.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+                gGeom.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
+
+                const gMat = new THREE.PointsMaterial({
+                    size: 0.25,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.6,
+                    blending: THREE.AdditiveBlending
+                });
+
+                const gParticles = new THREE.Points(gGeom, gMat);
+                gParticles.rotation.x = 0.5;
+                gScene.add(gParticles);
+
+                let scrollY = 0;
+                window.addEventListener('scroll', () => scrollY = window.scrollY);
+
+                function anim() {
+                    requestAnimationFrame(anim);
+                    gParticles.rotation.y += 0.0003;
+                    gCamera.position.y = 20 - (scrollY * 0.002); // Gentle parallax
+                    gRenderer.render(gScene, gCamera);
+                }
+                anim();
+
+                window.addEventListener('resize', () => {
+                    gCamera.aspect = window.innerWidth / window.innerHeight;
+                    gCamera.updateProjectionMatrix();
+                    gRenderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+
+        });
+    </script>
+</body>
+
+</html>
