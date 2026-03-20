@@ -33,6 +33,8 @@
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: clamp(60px, 10vh, 100px);
+            overflow-x: hidden;
         }
 
         body {
@@ -60,6 +62,13 @@
 
         .hover-panel:hover {
             transform: none !important;
+        }
+
+        /* HARDWARE ACCELERATION */
+        .reveal, .svc-card, .btn-p, .fi-btn, .mb-btn, .h-text-wrap {
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
 
         ::-webkit-scrollbar {
@@ -110,6 +119,19 @@
             width: 56px;
             height: 56px;
             border-color: rgba(255, 77, 0, 0.8);
+        }
+
+        /* HIDE CURSOR ON MOBILE */
+        @media (hover: none) and (pointer: coarse) {
+
+            #cursor,
+            #cursor-ring {
+                display: none !important;
+            }
+
+            body {
+                cursor: auto !important;
+            }
         }
 
         /* LOADING */
@@ -305,10 +327,60 @@
             color: var(--white);
             cursor: none;
             transition: all 0.2s;
+            user-select: none;
+        }
+
+        .nc:active {
+            transform: scale(0.95);
         }
 
         .nc:hover {
             box-shadow: 0 0 30px rgba(255, 77, 0, 0.5);
+        }
+
+        /* MOBILE MENU BUTTON */
+        .mb-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* MOBILE DRAWER */
+        .m-drawer {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 0, 5, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            transform: translateY(-100%);
+            transition: transform 0.6s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .m-drawer.open {
+            transform: translateY(0);
+        }
+
+        .m-drawer a {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            transition: color 0.3s;
+        }
+
+        .m-drawer a:active {
+            color: var(--fire1);
         }
 
         @media(max-width:580px) {
@@ -1058,8 +1130,8 @@
         /* SCROLL REVEAL */
         .reveal {
             opacity: 0;
-            transform: translateY(40px);
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform: translateY(30px) scale(0.98);
+            transition: opacity 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .reveal.vis {
@@ -1105,14 +1177,13 @@
                 font-size: 20px;
             }
 
-            .nls {
+            .nls,
+            .nc {
                 display: none;
-                /* Hide structural nav links on mobile devices */
             }
 
-            .nc {
-                padding: 8px 16px;
-                font-size: 11px;
+            .mb-btn {
+                display: block;
             }
 
             #HT {
@@ -1202,6 +1273,12 @@
                 transform: translateY(0) !important;
                 box-shadow: none !important;
             }
+
+            .btn-p:active,
+            .fi-btn:active,
+            .svc-card:active {
+                transform: scale(0.96) !important;
+            }
         }
     </style>
 </head>
@@ -1235,7 +1312,16 @@
             <li><a href="#finder">Automation Finder</a></li>
         </ul>
         <button class="nc">Book a Demo</button>
+        <button class="mb-btn" id="MB-toggle">☰</button>
     </nav>
+
+    <!-- MOBILE DRAWER -->
+    <div class="m-drawer" id="M-drawer">
+        <a href="#services" onclick="closeDrawer()">Services</a>
+        <a href="#process" onclick="closeDrawer()">Process</a>
+        <a href="#finder" onclick="closeDrawer()">Automation Finder</a>
+        <button class="btn-p" style="margin-top:20px;">Book a Demo</button>
+    </div>
 
     <!-- HERO -->
     <section id="hero">
@@ -1502,8 +1588,9 @@
             });
 
             function animateCursor() {
-                ringX += (mouseX - ringX) * 0.15;
-                ringY += (mouseY - ringY) * 0.15;
+                // Liquid damping for a premium "heavy" feel
+                ringX += (mouseX - ringX) * 0.1;
+                ringY += (mouseY - ringY) * 0.1;
                 if (cursorRing) {
                     cursorRing.style.left = ringX + 'px';
                     cursorRing.style.top = ringY + 'px';
@@ -1659,12 +1746,12 @@
                     });
 
                     if (matched.length === 0) {
-                        fiRes.innerHTML = `
+                fiRes.innerHTML = `
             <div class="fi-sum">It looks like your challenge is highly specific. Here is our approach:</div>
             <div class="r-item">
                 <div class="r-name" style="font-size:15px; margin-bottom:8px;">Custom Workflow Architecture <span class="r-badge">Bespoke</span></div>
                 <div class="r-desc" style="margin-bottom:16px; font-size:13px;">We build tailored solutions for complex operational bottlenecks. Let's get on a brief discovery call to map out exactly how we can automate this specific task for your business.</div>
-                <button class="fi-btn" style="padding:12px; font-size:12px; width:auto; display:inline-flex;" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Schedule a Meeting</button>
+                <button class="fi-btn" style="padding:12px; font-size:12px; width:auto; display:inline-flex;" onclick="haptic(15); document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Schedule a Meeting</button>
             </div>
         `;
                     } else {
@@ -1693,7 +1780,12 @@
                 hCamera.position.set(0, 10, 30);
                 hCamera.lookAt(0, 0, -10);
 
-                hRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                hRenderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    alpha: true, 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
                 hRenderer.setSize(window.innerWidth, window.innerHeight);
                 hRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
@@ -1720,10 +1812,30 @@
                 let time = 0;
                 let targetX = 0;
                 let targetY = 0;
+
+                const handleMove = (x, y) => {
+                    targetX = x;
+                    targetY = y;
+                };
+
                 document.addEventListener('mousemove', (e) => {
-                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                    handleMove((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
                 });
+
+                document.addEventListener('touchmove', (e) => {
+                    const touch = e.touches[0];
+                    handleMove((touch.clientX / window.innerWidth - 0.5) * 2, (touch.clientY / window.innerHeight - 0.5) * 2);
+                }, { passive: true });
+
+                if (window.DeviceOrientationEvent) {
+                    window.addEventListener('deviceorientation', (e) => {
+                        if (e.gamma !== null && e.beta !== null) {
+                            // Gamma is left/right (-90 to 90), Beta is front/back (-180 to 180)
+                            // We use a sensitivity factor to map it to a -1 to 1 range
+                            handleMove(e.gamma / 30, (e.beta - 45) / 30);
+                        }
+                    });
+                }
 
                 function anim() {
                     requestAnimationFrame(anim);
@@ -1739,8 +1851,9 @@
                     }
                     position.needsUpdate = true;
 
-                    hCamera.position.x += (targetX * 5 - hCamera.position.x) * 0.05;
-                    hCamera.position.y += (10 - targetY * 3 - hCamera.position.y) * 0.05;
+                    // Responsive High-Sensitivity Tracking
+                    hCamera.position.x += (targetX * 10 - hCamera.position.x) * 0.08;
+                    hCamera.position.y += (10 - targetY * 6 - hCamera.position.y) * 0.08;
                     hCamera.lookAt(0, 0, -10);
 
                     hPoints.position.y = Math.sin(time * 0.5) * 2;
@@ -1772,7 +1885,11 @@
                 oCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
                 oCamera.position.set(0, 0, 15);
 
-                oRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                oRenderer = new THREE.WebGLRenderer({ 
+                    alpha: true, 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
                 oRenderer.setSize(w, h);
                 oRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
                 parent.appendChild(oRenderer.domElement);
@@ -1801,10 +1918,27 @@
                 oGroup.add(oLines);
 
                 let targetX = 0, targetY = 0;
+                const handleMove = (x, y) => {
+                    targetX = x;
+                    targetY = y;
+                };
+
                 window.addEventListener('mousemove', (e) => {
-                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                    handleMove((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
                 });
+
+                window.addEventListener('touchmove', (e) => {
+                    const touch = e.touches[0];
+                    handleMove((touch.clientX / window.innerWidth - 0.5) * 2, (touch.clientY / window.innerHeight - 0.5) * 2);
+                }, { passive: true });
+
+                if (window.DeviceOrientationEvent) {
+                    window.addEventListener('deviceorientation', (e) => {
+                        if (e.gamma !== null && e.beta !== null) {
+                            handleMove(e.gamma / 30, (e.beta - 45) / 30);
+                        }
+                    });
+                }
 
                 function anim() {
                     requestAnimationFrame(anim);
@@ -1838,8 +1972,9 @@
                     oLines.geometry.attributes.position.needsUpdate = true;
 
                     // 3D Parallax Tracking
-                    oCamera.position.x += (targetX * 5 - oCamera.position.x) * 0.05;
-                    oCamera.position.y += (-targetY * 5 - oCamera.position.y) * 0.05;
+                    // Responsive High-Sensitivity Tracking
+                    oCamera.position.x += (targetX * 10 - oCamera.position.x) * 0.08;
+                    oCamera.position.y += (-targetY * 8 - oCamera.position.y) * 0.08;
                     oCamera.lookAt(0, 0, 0);
 
                     oRenderer.render(oScene, oCamera);
@@ -1872,7 +2007,12 @@
                 ctaCamera.position.z = 25;
                 ctaCamera.position.y = 8;
 
-                ctaRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                ctaRenderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    alpha: true, 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
                 ctaRenderer.setSize(w, h);
                 ctaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
@@ -1922,10 +2062,27 @@
 
                 let time = 0;
                 let targetX = 0, targetY = 0;
+                const handleMove = (x, y) => {
+                    targetX = x;
+                    targetY = y;
+                };
+
                 window.addEventListener('mousemove', (e) => {
-                    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-                    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+                    handleMove((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
                 });
+
+                window.addEventListener('touchmove', (e) => {
+                    const touch = e.touches[0];
+                    handleMove((touch.clientX / window.innerWidth - 0.5) * 2, (touch.clientY / window.innerHeight - 0.5) * 2);
+                }, { passive: true });
+
+                if (window.DeviceOrientationEvent) {
+                    window.addEventListener('deviceorientation', (e) => {
+                        if (e.gamma !== null && e.beta !== null) {
+                            handleMove(e.gamma / 30, (e.beta - 45) / 30);
+                        }
+                    });
+                }
 
                 function anim() {
                     requestAnimationFrame(anim);
@@ -1955,9 +2112,9 @@
                     ctaVortex.rotation.z = Math.sin(time * 0.2) * 0.1;
                     ctaVortex.rotation.x = -0.2 + Math.cos(time * 0.3) * 0.1;
 
-                    // 3D Parallax Tracking
-                    ctaCamera.position.x += (targetX * 8 - ctaCamera.position.x) * 0.05;
-                    ctaCamera.position.y += (8 - targetY * 8 - ctaCamera.position.y) * 0.05;
+                    // Responsive High-Sensitivity Tracking
+                    ctaCamera.position.x += (targetX * 16 - ctaCamera.position.x) * 0.08;
+                    ctaCamera.position.y += (8 - targetY * 12 - ctaCamera.position.y) * 0.08;
                     ctaCamera.lookAt(0, 0, 0);
 
                     ctaRenderer.render(ctaScene, ctaCamera);
@@ -1983,8 +2140,8 @@
                     const y = e.clientY - rect.top;
                     const cx = rect.width / 2;
                     const cy = rect.height / 2;
-                    const rx = (y - cy) / cy * -3;
-                    const ry = (x - cx) / cx * 3;
+                    const rx = (y - cy) / cy * -8;
+                    const ry = (x - cx) / cx * 8;
                     fiBoxWrapper.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
                 });
                 fiBoxWrapper.addEventListener('mouseleave', () => {
@@ -2003,18 +2160,22 @@
                 const gCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
                 gCamera.position.z = 100;
 
-                const gRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                const gRenderer = new THREE.WebGLRenderer({ 
+                    canvas: canvas, 
+                    alpha: true, 
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
                 gRenderer.setSize(window.innerWidth, window.innerHeight);
-                gRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                gRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0)); // Galaxy is background, 1.0 is enough for smoothness
 
-                const gCount = 4000;
+                const isMob = window.innerWidth < 768;
+                const gCount = isMob ? 2000 : 3500; 
                 const gGeom = new THREE.BufferGeometry();
                 const gPos = new Float32Array(gCount * 3);
                 const gColors = new Float32Array(gCount * 3);
 
-                const colorOrange = new THREE.Color(0xff6a00);
                 const colorWhite = new THREE.Color(0xffffff);
-                const colorPurple = new THREE.Color(0x8a2be2);
 
                 for (let i = 0; i < gCount; i++) {
                     const i3 = i * 3;
@@ -2030,14 +2191,10 @@
                     gPos[i3 + 1] = y;
                     gPos[i3 + 2] = z;
 
-                    const mixed = Math.random();
-                    let c = colorWhite;
-                    if (mixed > 0.85) c = colorOrange;
-                    else if (mixed > 0.6) c = colorPurple;
-
-                    gColors[i3] = c.r;
-                    gColors[i3 + 1] = c.g;
-                    gColors[i3 + 2] = c.b;
+                    // All stars are now pure white
+                    gColors[i3] = colorWhite.r;
+                    gColors[i3 + 1] = colorWhite.g;
+                    gColors[i3 + 2] = colorWhite.b;
                 }
 
                 gGeom.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
@@ -2073,6 +2230,42 @@
                 });
             }
 
+            // 12. GYRO PERMISSION (iOS 13+)
+            const reqG = () => {
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    DeviceOrientationEvent.requestPermission().catch(() => { });
+                }
+                document.removeEventListener('click', reqG);
+                document.removeEventListener('touchstart', reqG);
+            };
+            document.addEventListener('click', reqG);
+            document.addEventListener('touchstart', reqG);
+
+            // MOBILE MENU LOGIC
+            const mbToggle = document.getElementById('MB-toggle');
+            const mDrawer = document.getElementById('M-drawer');
+            window.closeDrawer = () => {
+                mDrawer.classList.remove('open');
+                mbToggle.innerText = '☰';
+            };
+            mbToggle.addEventListener('click', () => {
+                mDrawer.classList.toggle('open');
+                mbToggle.innerText = mDrawer.classList.contains('open') ? '✕' : '☰';
+            });
+
+            // HAPTIC FEEDBACK
+            window.haptic = (type = 10) => {
+                try {
+                    if (window.navigator && window.navigator.vibrate) {
+                        window.navigator.vibrate(type);
+                    }
+                } catch (e) { } // Prevent error on non-vibrating devices
+            };
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('button, a, .svc-card')) {
+                    haptic(15);
+                }
+            });
         });
     </script>
 </body>
